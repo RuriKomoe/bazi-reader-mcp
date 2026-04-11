@@ -1,0 +1,134 @@
+/**
+ * shunshi-mcp — public programmatic API.
+ *
+ * All field names follow the shunshi Python backend schema so the MCP
+ * output stays in lockstep with shunshi.ai's reading engine.
+ */
+
+import { buildBaziChart, type BaziChart } from './lib/bazi.js';
+import { calcSolarTimeInfo, type ClockDateTime } from './lib/solarTime.js';
+
+export interface GetBaziChartInput {
+  /** 公历年 */
+  year: number;
+  /** 公历月 1-12 */
+  month: number;
+  /** 公历日 */
+  day: number;
+  /** 小时 0-23 */
+  hour: number;
+  /** 分钟 0-59 */
+  minute?: number;
+  /** 0 = 女, 1 = 男 */
+  gender: 0 | 1;
+  /** 出生城市 (中文名, 优先使用) — 会自动应用真太阳时修正 */
+  city?: string;
+  /** 出生经度 (° E, 可与 lat 一起提供, 绕过 city 缓存) */
+  longitude?: number;
+  /** 出生纬度 */
+  latitude?: number;
+  /** 是否应用真太阳时修正 (默认 true, 只在提供了 city/longitude 时生效) */
+  useTrueSolarTime?: boolean;
+  /**
+   * 钟表所在时区的标准经线 (°E)。不传时按 Math.round(longitude/15)*15 推算。
+   * 仅在经度四舍五入结果与实际时区经线不符时需要显式指定，例如：
+   *   - 🇰🇷 韓國 (首尔/仁川/光州/大田 longitude≈127° 但 KST=135°) → 135
+   *   - 🇫🇷 巴黎 (longitude≈2.35° 但 CET=15°) → 15
+   * 传 city 时若缓存里已有 override, 该字段为 undefined 时会自动使用缓存值。
+   */
+  standardMeridian?: number;
+  /** 子时分日法: 1=23:00算明天 (shunshi 默认), 2=算今天 */
+  sect?: 1 | 2;
+}
+
+export interface GetBaziChartOutput {
+  输入: {
+    公历: string;
+    性别: '男' | '女';
+    城市?: string;
+    经度?: number;
+    纬度?: number;
+  };
+  真太阳时?: {
+    钟表时间: string;
+    真太阳时: string;
+    修正分钟: number;
+    时辰: string;
+    时辰索引: number;
+  };
+  八字: BaziChart;
+}
+
+function fmtDt(dt: ClockDateTime): string {
+  const p = (n: number) => n.toString().padStart(2, '0');
+  return `${dt.year}-${p(dt.month)}-${p(dt.day)} ${p(dt.hour)}:${p(dt.minute)}`;
+}
+
+export function getBaziChart(input: GetBaziChartInput): GetBaziChartOutput {
+  const {
+    year, month, day, hour,
+    minute = 0,
+    gender,
+    city,
+    longitude,
+    latitude,
+    useTrueSolarTime = true,
+    standardMeridian,
+    sect = 1,
+  } = input;
+
+  const clockDt: ClockDateTime = { year, month, day, hour, minute, second: 0 };
+
+  const hasLocation =
+    (longitude !== undefined && latitude !== undefined) || !!city;
+
+  const shouldCorrect = useTrueSolarTime && hasLocation;
+
+  let solarDt = clockDt;
+  let info: ReturnType<typeof calcSolarTimeInfo> | undefined;
+  let lat: number | undefined;
+  let lon: number | undefined;
+
+  if (shouldCorrect) {
+    info = calcSolarTimeInfo(clockDt, {
+      city,
+      lat: latitude,
+      lon: longitude,
+      standardMeridian,
+    });
+    solarDt = info.solarDt;
+    lat = info.lat;
+    lon = info.lon;
+  } else if (hasLocation) {
+    lat = latitude;
+    lon = longitude;
+  }
+
+  const chart = buildBaziChart({ solarDt, gender, sect });
+
+  return {
+    输入: {
+      公历: fmtDt(clockDt),
+      性别: gender === 1 ? '男' : '女',
+      ...(city !== undefined ? { 城市: city } : {}),
+      ...(lon !== undefined ? { 经度: Math.round(lon * 10000) / 10000 } : {}),
+      ...(lat !== undefined ? { 纬度: Math.round(lat * 10000) / 10000 } : {}),
+    },
+    ...(info
+      ? {
+          真太阳时: {
+            钟表时间: fmtDt(info.clockDt),
+            真太阳时: fmtDt(info.solarDt),
+            修正分钟: info.correctionMinutes,
+            时辰: info.shichenName,
+            时辰索引: info.shichenIndex,
+          },
+        }
+      : {}),
+    八字: chart,
+  };
+}
+
+export { buildBaziChart } from './lib/bazi.js';
+export { calcSolarTimeInfo, trueSolarTime, equationOfTime } from './lib/solarTime.js';
+export type { BaziChart } from './lib/bazi.js';

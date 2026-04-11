@@ -1,0 +1,71 @@
+{
+  "name": "shunshi-bazi-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Bazi (八字) — powered by Shunshi.AI. Thin MCP wrapper over shunshi-bazi-core. Accurate Bazi charts with true solar time correction.",
+  "type": "module",
+  "bin": {
+    "shunshi-bazi-mcp": "./dist/stdio.js"
+  },
+  "main": "./dist/mcp.js",
+  "types": "./dist/mcp.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/mcp.d.ts",
+      "default": "./dist/mcp.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc && chmod +x dist/stdio.js",
+    "dev": "tsx src/stdio.ts",
+    "smoke": "tsx tests/smoke-stdio.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "bazi",
+    "八字",
+    "四柱推命",
+    "shichu-suimei",
+    "사주",
+    "saju",
+    "사주팔자",
+    "saju-palja",
+    "명리",
+    "shunshi",
+    "shunshi.ai",
+    "顺时",
+    "chinese-astrology",
+    "japanese-astrology",
+    "korean-astrology",
+    "true-solar-time"
+  ],
+  "author": "Shunshi.AI (https://shunshi.ai)",
+  "license": "MIT",
+  "homepage": "https://github.com/shunshi-ai/bazi-reader-mcp/tree/main/packages/bazi-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shunshi-ai/bazi-reader-mcp.git",
+    "directory": "packages/bazi-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/shunshi-ai/bazi-reader-mcp/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "shunshi-bazi-core": "^0.1.0",
+    "zod": "^3.24.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

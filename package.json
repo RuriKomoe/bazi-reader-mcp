@@ -1,0 +1,21 @@
+{
+  "name": "bazi-reader-mcp-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Workspace root for shunshi-bazi-core (pure calc library) and shunshi-bazi-mcp (MCP server wrapper).",
+  "workspaces": [
+    "packages/bazi-core",
+    "packages/bazi-mcp"
+  ],
+  "scripts": {
+    "build": "npm run build -w shunshi-bazi-core && npm run build -w shunshi-bazi-mcp",
+    "test": "npm run test -w shunshi-bazi-core",
+    "test:parity": "npm run test:parity -w shunshi-bazi-core",
+    "test:relations": "npm run test:relations -w shunshi-bazi-core",
+    "dev:mcp": "npm run dev -w shunshi-bazi-mcp",
+    "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
