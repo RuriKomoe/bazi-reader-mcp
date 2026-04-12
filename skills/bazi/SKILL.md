@@ -1,7 +1,7 @@
 ---
 name: bazi
-description: "八字排盘与命理解读。用户请求\"算八字\" \"看命盘\" \"四柱排盘\" \"bazi reading\" \"사주 봐주세요\" \"四柱推命\" 时自动触发。调用 shunshi-bazi-mcp 排盘，然后按专业命理框架给出解读。"
-argument-hint: "[出生信息，如：1993年8月18日 14:30 男 广州]"
+description: "Bazi chart calculation & reading (八字排盘与命理解读 / 四柱推命鑑定 / 사주팔자 감정). Triggers on: \"算八字\" \"bazi reading\" \"四柱推命\" \"사주 봐주세요\". Powered by shunshi-bazi-core with true solar time correction, 40+ shensha, dayun, and wuxing scores."
+argument-hint: "[birth info, e.g. 1993-08-18 14:30 male Guangzhou]"
 ---
 
 # Bazi — 八字排盘与命理解读
