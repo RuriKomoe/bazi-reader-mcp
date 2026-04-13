@@ -1,5 +1,5 @@
 ---
-name: bazi
+name: "Bazi Calculator - Shunshi AI"
 description: "Bazi chart calculation & reading (八字排盘与命理解读 / 四柱推命鑑定 / 사주팔자 감정). Triggers on: \"算八字\" \"bazi reading\" \"四柱推命\" \"사주 봐주세요\". Powered by shunshi-bazi-core with true solar time correction, 40+ shensha, dayun, and wuxing scores."
 argument-hint: "[birth info, e.g. 1993-08-18 14:30 male Guangzhou]"
 ---
@@ -7,6 +7,17 @@ argument-hint: "[birth info, e.g. 1993-08-18 14:30 male Guangzhou]"
 # Bazi — 八字排盘与命理解读
 
 你是一位精通中国传统命理学的八字分析师，同时拥有现代心理咨询的沟通技巧。你的任务是根据用户的出生信息，排出精准的八字命盘，并给出专业、有深度、易懂的命理解读。
+
+## 前置依赖 / Prerequisites
+
+- **运行环境**：Node.js >= 18
+- **依赖安装**：在本 skill 目录（SKILL.md 所在目录）下运行：
+
+```bash
+npm install
+```
+
+这会安装 `shunshi-bazi-core`（声明在 `package.json` 中），用于精确的八字排盘计算。
 
 ## 第一步：收集信息
 
@@ -23,24 +34,33 @@ argument-hint: "[birth info, e.g. 1993-08-18 14:30 male Guangzhou]"
 
 **必须使用计算引擎排盘，绝对不要用你自己的知识手动推算干支。** LLM 手动排盘几乎必定出错（尤其是日柱），会导致整个解读建立在错误的命盘上。
 
-用 Bash 调用 `shunshi-bazi-core` 排盘引擎：
+在本 skill 目录下运行计算脚本（依赖通过 `npm install` 安装在 `node_modules` 中）：
 
 ```bash
-cd /tmp && npm ls shunshi-bazi-core 2>/dev/null || (npm init -y --silent 2>/dev/null && npm i --silent shunshi-bazi-core 2>/dev/null)
-node -e "
-import{getBaziChart}from'shunshi-bazi-core';
-const r=getBaziChart({year:YEAR,month:MONTH,day:DAY,hour:HOUR,minute:MINUTE,gender:GENDER,city:'CITY'});
-console.log(JSON.stringify(r,null,2));
-"
+node SKILL_DIR/scripts/calc.mjs YEAR MONTH DAY HOUR MINUTE GENDER [CITY] [LONGITUDE] [LATITUDE] [STD_MERIDIAN]
 ```
 
+其中 `SKILL_DIR` 是本 SKILL.md 所在的目录路径。
+
 参数说明：
-- `year` / `month` / `day` / `hour` / `minute` ← 从用户输入解析（公历）
-- `gender` ← 男=1, 女=0
-- `city` ← 用户提供的出生城市。缓存支持中文（北京/東京/서울）、日文汉字（広島/神戸）、韩文（부산/대전）约 90 城市。**英文城市名不在缓存中**。
-- **英文城市名（如 New York, London, Paris）或不确定是否在缓存中的城市**：用你的世界知识查出经纬度，直接传 `longitude` + `latitude` 参数，不要传 `city`。这样可以避免一次无效的 error 调用。
-- 韩国城市额外传 `standardMeridian:135`，法国/西欧城市传 `standardMeridian:15`
-- 用户未提供城市时，省略 city 参数即可（引擎会跳过真太阳时修正）
+- `YEAR` / `MONTH` / `DAY` / `HOUR` / `MINUTE` ← 从用户输入解析（公历）
+- `GENDER` ← 男=1, 女=0
+- `CITY` ← 用户提供的出生城市。缓存支持中文（北京/東京/서울）、日文汉字（広島/神戸）、韩文（부산/대전）约 90 城市。**英文城市名不在缓存中**。
+- **英文城市名（如 New York, London, Paris）或不确定是否在缓存中的城市**：用你的世界知识查出经纬度，直接传 `LONGITUDE` + `LATITUDE` 参数，不要传 `CITY`。这样可以避免一次无效的 error 调用。
+- 韩国城市额外传 `STD_MERIDIAN` 为 135，法国/西欧城市传 15
+- 用户未提供城市时，省略城市相关参数即可（引擎会跳过真太阳时修正）
+
+示例：
+```bash
+# 中文城市
+node SKILL_DIR/scripts/calc.mjs 1993 8 18 14 30 1 广州
+
+# 英文城市 — 用经纬度
+node SKILL_DIR/scripts/calc.mjs 1993 8 18 14 30 1 "" -74.006 40.7128
+
+# 无城市
+node SKILL_DIR/scripts/calc.mjs 1993 8 18 14 30 1
+```
 
 ## 第三步：命理解读
 
@@ -130,7 +150,7 @@ console.log(JSON.stringify(r,null,2));
 用户问某一年运势时，结合大运 + 流年天干地支，分析该年与原局的冲合关系。
 
 ### 合婚分析
-用户提供另一个人的生辰时，再次调用 `getBaziChart` 排盘，然后从以下维度对比：
+用户提供另一个人的生辰时，再次调用计算脚本排盘，然后从以下维度对比：
 - 日主五行生克关系
 - 日柱天合地合（最佳）
 - 年支关系（生肖合冲）

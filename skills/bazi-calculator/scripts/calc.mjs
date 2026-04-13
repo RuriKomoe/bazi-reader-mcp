@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Standalone Bazi chart calculator for the /bazi skill.
+ * Standalone Bazi chart calculator.
  * Usage: node calc.mjs <year> <month> <day> <hour> <minute> <gender> [city] [longitude] [latitude] [standardMeridian]
  *
  * Example:
