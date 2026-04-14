@@ -5,7 +5,8 @@
   "description": "Workspace root for shunshi-bazi-core (pure calc library) and shunshi-bazi-mcp (MCP server wrapper).",
   "workspaces": [
     "packages/bazi-core",
-    "packages/bazi-mcp"
+    "packages/bazi-mcp",
+    "packages/bazi-worker"
   ],
   "scripts": {
     "build": "npm run build -w shunshi-bazi-core && npm run build -w shunshi-bazi-mcp",

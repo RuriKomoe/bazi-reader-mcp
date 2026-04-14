@@ -1,0 +1,22 @@
+{
+  "name": "shunshi-bazi-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker hosting shunshi-bazi-mcp over Streamable HTTP transport.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "shunshi-bazi-core": "*",
+    "shunshi-bazi-mcp": "*",
+    "zod": "^3.24.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250410.0",
+    "wrangler": "^4.0.0",
+    "typescript": "^5.8.3"
+  }
+}
