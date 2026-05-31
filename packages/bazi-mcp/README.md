@@ -199,6 +199,37 @@ Returns a structured JSON object with:
   - `命宫` / `身宫` / `胎元` / `胎息`
   - `农历` / `公历`
 
+## Tool: `getHuangli`
+
+Returns the 黄历 (老黄历 / Chinese almanac) for a given day — built on the **same tyme4ts calendar core** as the bazi engine, so 黄历 stays consistent with 八字 流日.
+
+Ask in natural language:
+
+> *"今天的黄历宜忌是什么？"* · *"帮我看看 2026 年 5 月 31 日适合搬家吗？"* · *"农历七月初七那天的黄历。"* · *"What's auspicious today?"*
+
+### Parameters
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `year` | number | | 年份 (公历年, or 农历年 when `isLunar`). Omit the whole date to get **today**. |
+| `month` | number | | 月份 1-12. |
+| `day` | number | | 日 1-31 (农历日 1-30). |
+| `isLunar` | boolean | | Default `false`. `true` = parse `year/month/day` as a 农历 (lunar) date. |
+| `isLeapMonth` | boolean | | Default `false`. `true` marks the input month as a leap month (only with `isLunar`). |
+
+### Output
+
+Returns `{ 黄历, 数据来源, 说明 }` where `黄历` contains:
+
+- **`宜` / `忌`** — auspicious activities / things to avoid
+- `公历` / `星期` / `农历` / `生肖` / `干支` (年/月/日) / `节气` / `星座`
+- **`彭祖百忌`** (天干 + 地支) · **`神煞`** `{ 吉神: [], 凶煞: [] }`
+- `十二神` `{ 建除, 黄黑道 }` · `二十八宿` · `九星` · `六曜` · `胎神` · `月相`
+- **`吉神方位`** `{ 喜神, 财神, 福神, 阳贵, 阴贵, 太岁 }`
+- `节令` `{ 三伏, 数九, 梅雨, 物候 }` (null outside the period)
+- `节日` — 公历 + 农历 festivals on the day
+- **`时辰宜忌`** — per-时辰 宜/忌 (13 entries, 早/晚子时 split)
+
 ## Programmatic use
 
 You usually want the MCP server, but if you're embedding this in a Node.js app directly, **use [`shunshi-bazi-core`](https://www.npmjs.com/package/shunshi-bazi-core) instead** — it's the same calculation engine without the MCP SDK overhead (~500KB saved in your bundle).

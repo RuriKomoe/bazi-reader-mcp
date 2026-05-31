@@ -1,6 +1,6 @@
 {
   "name": "shunshi-bazi-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Bazi (八字) — powered by Shunshi.AI. Thin MCP wrapper over shunshi-bazi-core. Accurate Bazi charts with true solar time correction.",
   "type": "module",
   "bin": {
@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "shunshi-bazi-core": "^0.1.0",
+    "shunshi-bazi-core": "^0.2.0",
     "zod": "^3.24.3"
   },
   "devDependencies": {

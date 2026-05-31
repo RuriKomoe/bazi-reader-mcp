@@ -26,7 +26,7 @@ import { calculateRelation, type PillarRelation } from 'cantian-tymext';
 import { getBaziChart } from '../src/index.js';
 
 const GOLDEN_PATH =
-  '/Users/yingxuegu/Documents/project/fatemind/tests/bazi/merged_test.json';
+  '/Users/yingxuegu/Documents/project/fatemind/packages/bazi/tests/merged_test.json';
 
 // ─── types (shared with parity.test.ts) ─────────────────────────────
 

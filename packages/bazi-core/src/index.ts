@@ -7,6 +7,7 @@
 
 import { buildBaziChart, type BaziChart } from './lib/bazi.js';
 import { calcSolarTimeInfo, type ClockDateTime } from './lib/solarTime.js';
+import { buildHuangli, type HuangliResult } from './lib/huangli.js';
 
 export interface GetBaziChartInput {
   /** 公历年 */
@@ -129,6 +130,46 @@ export function getBaziChart(input: GetBaziChartInput): GetBaziChartOutput {
   };
 }
 
+/** 黄历查询入参。不传 year/month/day 时默认查询「今天」(公历)。 */
+export interface GetHuangliInput {
+  /** 年份 (公历年, 或 isLunar=true 时为农历年)。不传则用今天 */
+  year?: number;
+  /** 月份 1-12。不传则用今天 */
+  month?: number;
+  /** 日 1-31 (或农历日)。不传则用今天 */
+  day?: number;
+  /** true = 按农历日期解析 (默认 false = 公历) */
+  isLunar?: boolean;
+  /** 农历闰月: true 表示这是闰月 (仅 isLunar=true 时有意义) */
+  isLeapMonth?: boolean;
+}
+
+/**
+ * 计算指定日期的黄历 (老黄历 / 宜忌)。
+ * 不传日期时返回「今天」(服务器本地时区) 的黄历。
+ */
+export function getHuangli(input: GetHuangliInput = {}): HuangliResult {
+  let { year, month, day } = input;
+  if (year === undefined || month === undefined || day === undefined) {
+    // 任一缺失 → 整体回退到今天 (公历)，忽略 isLunar
+    const now = new Date();
+    return buildHuangli({
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      day: now.getDate(),
+    });
+  }
+  return buildHuangli({
+    year,
+    month,
+    day,
+    isLunar: input.isLunar,
+    isLeapMonth: input.isLeapMonth,
+  });
+}
+
 export { buildBaziChart } from './lib/bazi.js';
 export { calcSolarTimeInfo, trueSolarTime, equationOfTime } from './lib/solarTime.js';
+export { buildHuangli } from './lib/huangli.js';
 export type { BaziChart } from './lib/bazi.js';
+export type { HuangliResult } from './lib/huangli.js';

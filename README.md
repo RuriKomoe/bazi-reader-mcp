@@ -85,6 +85,13 @@ Then restart the client and ask your AI agent in natural language:
 
 > *"帮我算一下 1990 年 3 月 24 日 上午 10 点 28 分出生在广州的男生的八字。"*
 
+The server exposes two tools:
+
+- **`getBaziChart`** — full Bazi (Four Pillars) chart with true-solar-time correction, 大运, 刑冲合会, 神煞.
+- **`getHuangli`** — 黄历 (老黄历 / Chinese almanac) for any day: 宜/忌, 彭祖百忌, 神煞, 建除, 二十八宿, 吉神方位, 12 时辰宜忌. Accepts 公历 or 农历 input; omit the date for today.
+
+> *"今天的黄历宜忌是什么？"*
+
 → Full MCP tool docs, alternate client configs, troubleshooting: [`packages/bazi-mcp/README.md`](./packages/bazi-mcp/README.md)
 
 ---

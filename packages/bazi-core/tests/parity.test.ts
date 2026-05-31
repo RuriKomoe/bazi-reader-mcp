@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { getBaziChart } from '../src/index.js';
 
 const GOLDEN_PATH =
-  '/Users/yingxuegu/Documents/project/fatemind/tests/bazi/merged_test.json';
+  '/Users/yingxuegu/Documents/project/fatemind/packages/bazi/tests/merged_test.json';
 
 interface Pillar {
   gan_zhi: string;

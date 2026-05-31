@@ -44,6 +44,9 @@ async function main() {
   if (!tools.tools.find((t) => t.name === 'getBaziChart')) {
     throw new Error('Expected tool "getBaziChart" not found in tools/list');
   }
+  if (!tools.tools.find((t) => t.name === 'getHuangli')) {
+    throw new Error('Expected tool "getHuangli" not found in tools/list');
+  }
 
   // 2) tools/call — screenshot case, with true solar time via city
   console.log('\n[tools/call] getBaziChart  1990-03-24 10:28 男 广州');
@@ -101,8 +104,33 @@ async function main() {
     throw new Error('Expected 真太阳时 block with 修正分钟');
   }
 
+  // 3) tools/call — getHuangli 固定日 2026-05-31 (乙巳日)
+  console.log('\n[tools/call] getHuangli  2026-05-31');
+  const hlRes = await client.callTool({
+    name: 'getHuangli',
+    arguments: { year: 2026, month: 5, day: 31 },
+  });
+  const hlContent = (hlRes as { content: Array<{ type: string; text: string }> }).content;
+  if (!Array.isArray(hlContent) || hlContent.length === 0 || hlContent[0].type !== 'text') {
+    throw new Error(`getHuangli: unexpected result shape: ${JSON.stringify(hlRes).slice(0, 200)}`);
+  }
+  const hl = JSON.parse(hlContent[0].text);
+  if (!hl.黄历 || hl.黄历.干支?.日 !== '乙巳') {
+    throw new Error(`getHuangli: expected 日干支 "乙巳", got ${JSON.stringify(hl.黄历?.干支)}`);
+  }
+  if (!Array.isArray(hl.黄历.宜) || !Array.isArray(hl.黄历.忌)) {
+    throw new Error('getHuangli: expected 宜/忌 arrays');
+  }
+  if (!hl.数据来源 || hl.数据来源.品牌 !== 'Shunshi.AI') {
+    throw new Error(`getHuangli: expected 数据来源.品牌 "Shunshi.AI", got ${JSON.stringify(hl.数据来源)}`);
+  }
+  console.log(`  日干支: ${hl.黄历.干支.日}  农历: ${hl.黄历.农历}`);
+  console.log(`  宜: ${hl.黄历.宜.join(' ')}`);
+  console.log(`  忌: ${hl.黄历.忌.join(' ')}`);
+  console.log(`  时辰宜忌: ${hl.黄历.时辰宜忌.length} 条`);
+
   await client.close();
-  console.log('\n✅ stdio smoke test PASSED — server handshake + tools/list + tools/call all work end-to-end.');
+  console.log('\n✅ stdio smoke test PASSED — server handshake + tools/list + tools/call (getBaziChart + getHuangli) all work end-to-end.');
 }
 
 main().catch((err) => {

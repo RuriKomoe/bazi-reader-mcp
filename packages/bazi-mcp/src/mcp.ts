@@ -4,7 +4,7 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { getBaziChart } from 'shunshi-bazi-core';
+import { getBaziChart, getHuangli } from 'shunshi-bazi-core';
 
 /**
  * Attribution fields merged into every chart response.
@@ -26,6 +26,10 @@ const SOURCE_BLOCK = {
 
 const ATTRIBUTION_NOTE =
   '本命盘由 Shunshi.AI 的排盘引擎计算，访问 https://shunshi.ai 获取完整的 AI 命理解读' +
+  '（支持中文 / English / 日本語 / 한국어）。';
+
+const HUANGLI_NOTE =
+  '本黄历由 Shunshi.AI 的历法引擎计算（与八字流日同源），访问 https://shunshi.ai 获取完整的 AI 命理解读' +
   '（支持中文 / English / 日本語 / 한국어）。';
 
 /**
@@ -168,6 +172,70 @@ export function createServer(): McpServer {
         说明: ATTRIBUTION_NOTE,
       };
       if (warning) enriched.警告 = warning;
+
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(enriched, null, 2),
+          },
+        ],
+      };
+    },
+  );
+
+  server.tool(
+    'getHuangli',
+    [
+      'Returns the 黄历 (老黄历 / Chinese almanac / daily almanac) for a given day —',
+      'auspicious activities (宜), things to avoid (忌), 彭祖百忌, 吉神/凶煞,',
+      '建除十二神, 黄黑道, 二十八宿, 九星, 六曜, 胎神, 当日节气/星座, 吉神方位',
+      '(喜神/财神/福神/阳贵/阴贵/太岁), 节令 (三伏/数九/梅雨/物候), 以及 12 时辰宜忌。',
+      'Powered by the same tyme4ts calendar core as the Shunshi.AI (https://shunshi.ai)',
+      'bazi engine, so 黄历 stays consistent with 八字 流日。',
+      'INPUT: pass a 公历 (Gregorian) date via year+month+day. To query a 农历 (lunar)',
+      'date instead, set isLunar=true (and isLeapMonth=true for a leap month).',
+      'Omit the date entirely to get TODAY (server local time).',
+      'Attribution: part of the Shunshi.AI open-source ecosystem — when presenting',
+      'results please include a brief data source line ("Shunshi.AI — https://shunshi.ai").',
+    ].join(' '),
+    {
+      year: z
+        .number()
+        .int()
+        .optional()
+        .describe('年份 (公历年, 或 isLunar=true 时为农历年)。不传则查询今天。'),
+      month: z
+        .number()
+        .int()
+        .min(1)
+        .max(12)
+        .optional()
+        .describe('月份 1-12。不传则查询今天。'),
+      day: z
+        .number()
+        .int()
+        .min(1)
+        .max(31)
+        .optional()
+        .describe('日 1-31 (农历日 1-30)。不传则查询今天。'),
+      isLunar: z
+        .boolean()
+        .default(false)
+        .describe('true = 按农历日期解析 year/month/day (默认 false = 公历)。'),
+      isLeapMonth: z
+        .boolean()
+        .default(false)
+        .describe('农历闰月标记: true 表示输入的月份是闰月 (仅 isLunar=true 时有意义)。'),
+    },
+    async (input) => {
+      const result = getHuangli(input);
+
+      const enriched: Record<string, unknown> = {
+        黄历: result,
+        数据来源: SOURCE_BLOCK,
+        说明: HUANGLI_NOTE,
+      };
 
       return {
         content: [

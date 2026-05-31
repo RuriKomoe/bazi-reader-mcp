@@ -1,6 +1,6 @@
 {
   "name": "shunshi-bazi-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bazi (八字 / Chinese Four Pillars) calculation library — powered by Shunshi.AI, with true solar time correction built in. Zero framework deps, pure TypeScript.",
   "type": "module",
   "main": "./dist/index.js",
@@ -17,9 +17,11 @@
   ],
   "scripts": {
     "build": "rm -rf dist && tsc",
-    "test": "tsx tests/parity.test.ts && tsx tests/relations-vs-cantian.test.ts",
+    "test": "tsx tests/parity.test.ts && tsx tests/parity-vs-iwzbz.test.ts && tsx tests/relations-vs-cantian.test.ts && tsx tests/huangli.test.ts",
     "test:parity": "tsx tests/parity.test.ts",
+    "test:iwzbz": "tsx tests/parity-vs-iwzbz.test.ts",
     "test:relations": "tsx tests/relations-vs-cantian.test.ts",
+    "test:huangli": "tsx tests/huangli.test.ts",
     "smoke": "tsx tests/smoke.ts",
     "prepublishOnly": "npm run build"
   },
