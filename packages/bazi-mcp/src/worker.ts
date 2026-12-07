@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { createBaziMcpServer } from './mcp.js';
+import { createServer } from './mcp.js';
 
 export default {
   async fetch(request: Request): Promise<Response> {
@@ -13,7 +13,7 @@ export default {
       enableJsonResponse: true,
     });
 
-    const server = createBaziMcpServer();
+    const server = createServer();
     await server.connect(transport);
 
     return transport.handleRequest(request);
